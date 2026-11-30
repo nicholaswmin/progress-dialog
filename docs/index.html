@@ -178,6 +178,11 @@
   <span class="k">for</span> (<span class="k">const</span> type <span class="k">of</span> ProgressDialog.events)
     request.addEventListener(type, dialog)
 
+  <span class="c">// XHR reports HTTP errors as a load, so they are turned into errors.</span>
+  request.addEventListener(<span class="s">'load'</span>, () =&gt; request.status &lt; 400 ||
+    request.dispatchEvent(<span class="k">new</span> ProgressEvent(<span class="s">'error'</span>)))
+
+  <span class="c">// After a failure the page stays blocked until a new load starts.</span>
   dialog.addEventListener(<span class="s">'retry'</span>, location.reload.bind(location))
 
   request.open(<span class="s">'GET'</span>, <span class="s">'/a-large-file'</span>)
