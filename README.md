@@ -1,0 +1,77 @@
+# `<progress-dialog>`
+
+A generic, semantic and platform-centric progress element,
+driven via standard [WHATWG Progress Events][events]
+
+<img src="docs/card.png" width="976"
+  alt="The element loading over a sample page, inside a browser frame">
+
+**note:** the [demo][demo] simulates a load sequence; every second run
+fails intentionally, to demonstrate an error state.
+
+## Why
+
+Because it aims to [*suck less*][suckless], by inventing less:
+
+- it's a [web component][components], not a flavor-of-the-week framework
+- it's built on a real `<progress>` and `<dialog>`, not imitations
+- it's semantic, unobtrusive and [obsessively platform-first][platform]
+- it's kinda... almost done and cut out for you
+
+Most importantly, it follows the actual [Progress Events][events] spec,
+so if you're doing progress right, it plays ball ⚾
+
+## Usage
+
+Add the element with its words, then make it the listener of a source's
+progress events.
+
+```html
+<progress-dialog>
+  <span slot="loadstart">working on foo, who knows how long</span>
+  <span slot="progress">working on bar, end in sight</span>
+  <span slot="error">oops, we couldn't do that bar thing</span>
+  <span slot="retry">retry</span>
+</progress-dialog>
+
+<script type="module">
+  import { ProgressDialog } from './index.js'
+
+  const dialog = document.querySelector('progress-dialog')
+  const request = new XMLHttpRequest()
+
+  // The element is the listener of the request's progress events.
+  for (const type of ProgressDialog.events)
+    request.addEventListener(type, dialog)
+
+  dialog.addEventListener('retry', location.reload.bind(location))
+
+  request.open('GET', '/a-large-file')
+  request.send()
+</script>
+```
+
+## Test
+
+Serve the folder and visit the [test page][tests].
+
+```sh
+python3 -m http.server 8391 --bind 127.0.0.1
+open http://localhost:8391/test/
+```
+
+**note:** The tab must stay visible since every test waits one
+animation frame.
+
+## License
+
+[MIT][license] © [nicholaswmin][author]
+
+[demo]: https://nicholaswmin.github.io/progress-dialog/docs/
+[tests]: https://nicholaswmin.github.io/progress-dialog/test/
+[events]: https://xhr.spec.whatwg.org/#interface-progressevent
+[components]: https://developer.mozilla.org/en-US/docs/Web/API/Web_components
+[platform]: https://www.w3.org/TR/design-principles/
+[suckless]: https://suckless.org/philosophy/
+[license]: LICENSE
+[author]: https://github.com/nicholaswmin

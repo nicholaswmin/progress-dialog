@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>tests</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mocha@12/mocha.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "chai": "https://cdn.jsdelivr.net/npm/chai@6/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="mocha"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mocha@12/mocha.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/chai@6/register-expect.js"></script>
+    <script>
+      mocha.setup('bdd')
+    </script>
+
+    <script type="module">
+      import './idle.test.js'
+      import './loading.test.js'
+      import './failure.test.js'
+
+      // Every test is followed by one frame, so the browser draws
+      // between tests.
+      afterEach(() => new Promise(requestAnimationFrame))
+
+      mocha.run()
+    </script>
+  </body>
+</html>
