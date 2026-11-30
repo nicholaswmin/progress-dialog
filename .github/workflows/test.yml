@@ -1,0 +1,55 @@
+name: test
+
+on: [push, pull_request]
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      # Playwright is fetched for this run only. The project itself has
+      # no dependencies and no package.json.
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+
+      - name: Run the tests in Chromium and WebKit
+        run: |
+          python3 -m http.server 8391 --bind 127.0.0.1 &
+          curl --silent --retry 10 --retry-connrefused --output /dev/null \
+            http://127.0.0.1:8391/test/
+
+          node --input-type=module <<'SCRIPT'
+          import { chromium, webkit } from 'playwright'
+
+          for (const type of [chromium, webkit]) {
+            const browser = await type.launch()
+            const page = await browser.newPage()
+
+            await page.goto('http://127.0.0.1:8391/test/')
+
+            // mocha's report gains one entry as each test ends.
+            await page.waitForFunction(() =>
+              document.querySelectorAll('#mocha-report .test').length ===
+                mocha.suite.total())
+
+            const total = await page.locator('#mocha-report .test').count()
+            const failed = await page
+              .locator('#mocha-report .test.fail > h2')
+              .allTextContents()
+
+            console.log(
+              `${type.name()}: ${total - failed.length} of ${total} passed`
+            )
+            failed.forEach(title => console.log(`  failed: ${title}`))
+
+            if (failed.length || !total)
+              process.exitCode = 1
+
+            await browser.close()
+          }
+          SCRIPT
