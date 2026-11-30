@@ -11,19 +11,14 @@
 export class ProgressDialog extends HTMLElement {
   // What each event does. `this` is the element.
   static #phases = {
-    loadstart () {
-      this.#progress.removeAttribute('value')
+    loadstart (event) {
       this.#error.hidden = true
+      this.#measure(event)
       this.#open()
     },
 
-    // A bar without a value is indeterminate, which is also right
-    // for progress of unknown length.
-    progress ({ lengthComputable, loaded, total }) {
-      if (lengthComputable && total)
-        this.#progress.value = loaded / total
-      else
-        this.#progress.removeAttribute('value')
+    progress (event) {
+      this.#measure(event)
     },
 
     load () {
@@ -44,6 +39,11 @@ export class ProgressDialog extends HTMLElement {
   }
 
   static events = Object.keys(this.#phases)
+
+  // A page that enforces Trusted Types takes markup only from a policy.
+  static #policy = globalThis.trustedTypes?.createPolicy(
+    'progress-dialog', { createHTML: html => html }
+  )
 
   // Sizes are in `em`, so the element scales with the text around it.
   // Colours are the system's, so it follows the page's colour scheme
@@ -138,7 +138,9 @@ export class ProgressDialog extends HTMLElement {
 
     const root = this.attachShadow({ mode: 'open' })
 
-    root.innerHTML = ProgressDialog.template
+    root.innerHTML =
+      ProgressDialog.#policy?.createHTML(ProgressDialog.template) ??
+      ProgressDialog.template
 
     this.#dialog = root.querySelector('dialog')
     this.#progress = root.querySelector('progress')
@@ -157,12 +159,35 @@ export class ProgressDialog extends HTMLElement {
     ProgressDialog.#phases[event.type]?.call(this, event)
   }
 
+  // Moving the element within a page takes its dialog out of the top
+  // layer, so an open one is opened again where it lands.
+  connectedCallback () {
+    if (this.#dialog.open)
+      this.#open()
+  }
+
+  // A bar without a value is indeterminate, which is also right for
+  // progress of unknown length.
+  #measure ({ lengthComputable, loaded, total }) {
+    if (lengthComputable && total)
+      this.#progress.value = loaded / total
+    else
+      this.#progress.removeAttribute('value')
+  }
+
   #open () {
-    if (!this.#dialog.open)
-      this.#dialog.showModal()
+    if (this.#dialog.matches(':modal'))
+      return
+
+    this.#dialog.close()
+    this.#dialog.showModal()
   }
 
   #fail () {
+    // A bar without a value keeps moving, which a failure must not.
+    if (this.#progress.matches(':indeterminate'))
+      this.#progress.value = 0
+
     this.#error.hidden = false
     this.#open()
   }
