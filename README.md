@@ -41,12 +41,12 @@ progress events.
   const request = new XMLHttpRequest()
 
   // The element is the listener of the request's progress events.
-  for (const type of ProgressDialog.events)
+  for (const type of ProgressDialog.events.filter(type => type !== 'load'))
     request.addEventListener(type, dialog)
 
-  // XHR reports HTTP errors as a load, so they are turned into errors.
-  request.addEventListener('load', () => request.status < 400 ||
-    request.dispatchEvent(new ProgressEvent('error')))
+  // XHR reports HTTP errors as a load, so that one is passed on by hand.
+  request.addEventListener('load', event => dialog.handleEvent(
+    request.status < 400 ? event : new ProgressEvent('error')))
 
   // After a failure the page stays blocked until a new load starts.
   dialog.addEventListener('retry', location.reload.bind(location))
@@ -58,7 +58,8 @@ progress events.
 
 ## Test
 
-Serve the folder and visit the [test page][tests].
+Serve the folder and visit its test page. The same tests also run
+[live][tests].
 
 ```sh
 python3 -m http.server 8391 --bind 127.0.0.1

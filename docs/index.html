@@ -175,12 +175,12 @@
   <span class="k">const</span> request = <span class="k">new</span> XMLHttpRequest()
 
   <span class="c">// The element is the listener of the request's progress events.</span>
-  <span class="k">for</span> (<span class="k">const</span> type <span class="k">of</span> ProgressDialog.events)
+  <span class="k">for</span> (<span class="k">const</span> type <span class="k">of</span> ProgressDialog.events.filter(type =&gt; type !== <span class="s">'load'</span>))
     request.addEventListener(type, dialog)
 
-  <span class="c">// XHR reports HTTP errors as a load, so they are turned into errors.</span>
-  request.addEventListener(<span class="s">'load'</span>, () =&gt; request.status &lt; 400 ||
-    request.dispatchEvent(<span class="k">new</span> ProgressEvent(<span class="s">'error'</span>)))
+  <span class="c">// XHR reports HTTP errors as a load, so that one is passed on by hand.</span>
+  request.addEventListener(<span class="s">'load'</span>, event =&gt; dialog.handleEvent(
+    request.status &lt; 400 ? event : <span class="k">new</span> ProgressEvent(<span class="s">'error'</span>)))
 
   <span class="c">// After a failure the page stays blocked until a new load starts.</span>
   dialog.addEventListener(<span class="s">'retry'</span>, location.reload.bind(location))
