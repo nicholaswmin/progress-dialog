@@ -33,12 +33,16 @@ describe('while loading', () => {
       expect(document.elementFromPoint(1, 1)).to.equal(element)
     })
 
-    it('shows the start caption', () => {
+    it('shows the start caption', async () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
 
       expect(
         element.querySelector('[slot="loadstart"]')
-          .checkVisibility({ visibilityProperty: true })
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ).to.be.true
     })
 
@@ -84,6 +88,39 @@ describe('while loading', () => {
       expect(document.activeElement).to.equal(element)
     })
 
+    it('shows the bar', async () => {
+      source.dispatchEvent(new ProgressEvent('loadstart'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
+
+      expect(
+        element.shadowRoot.querySelector('progress')
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      ).to.be.true
+    })
+
+    describe('a length known up front', () => {
+      it('shows the bar with a value', () => {
+        source.dispatchEvent(new ProgressEvent('loadstart', {
+          lengthComputable: true, loaded: 0, total: 400
+        }))
+
+        expect(element.shadowRoot.querySelector('progress').position)
+          .to.equal(0)
+      })
+    })
+
+    describe('moved within the page', () => {
+      it('keeps the page blocked', () => {
+        source.dispatchEvent(new ProgressEvent('loadstart'))
+        stage.append(element)
+
+        expect(document.elementFromPoint(1, 1)).to.equal(element)
+      })
+    })
+
     describe('asked to close', () => {
       it('keeps the page blocked', () => {
         source.dispatchEvent(new ProgressEvent('loadstart'))
@@ -105,15 +142,21 @@ describe('while loading', () => {
             .to.equal(0.6)
         })
 
-        it('shows the progress caption', () => {
+        it('shows the progress caption', async () => {
           source.dispatchEvent(new ProgressEvent('loadstart'))
           source.dispatchEvent(new ProgressEvent('progress', {
             lengthComputable: true, loaded: 240, total: 400
           }))
+          await Promise.all(
+            element.shadowRoot.querySelector('dialog').getAnimations()
+              .map(animation => animation.finished)
+          )
 
           expect(
             element.querySelector('[slot="progress"]')
-              .checkVisibility({ visibilityProperty: true })
+              .checkVisibility({
+                opacityProperty: true, visibilityProperty: true
+              })
           ).to.be.true
         })
 

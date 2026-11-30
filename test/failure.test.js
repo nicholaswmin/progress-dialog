@@ -41,13 +41,17 @@ describe('on failure', () => {
       expect(document.activeElement).to.equal(element)
     })
 
-    it('shows the error', () => {
+    it('shows the error', async () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
       source.dispatchEvent(new ProgressEvent('error'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
 
       expect(
         element.querySelector('[slot="error"]')
-          .checkVisibility({ visibilityProperty: true })
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ).to.be.true
     })
 
@@ -74,13 +78,17 @@ describe('on failure', () => {
       ).to.be.false
     })
 
-    it('shows the retry button', () => {
+    it('shows the retry button', async () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
       source.dispatchEvent(new ProgressEvent('error'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
 
       expect(
         element.querySelector('[slot="retry"]')
-          .checkVisibility({ visibilityProperty: true })
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ).to.be.true
     })
 
@@ -95,6 +103,16 @@ describe('on failure', () => {
       expect(bar.getBoundingClientRect().top).to.equal(top)
     })
 
+    it('stops the bar', () => {
+      source.dispatchEvent(new ProgressEvent('loadstart'))
+      source.dispatchEvent(new ProgressEvent('error'))
+
+      expect(
+        element.shadowRoot.querySelector('progress')
+          .matches(':indeterminate')
+      ).to.be.false
+    })
+
     describe('before any start', () => {
       it('blocks the page', () => {
         source.dispatchEvent(new ProgressEvent('error'))
@@ -102,12 +120,18 @@ describe('on failure', () => {
         expect(document.elementFromPoint(1, 1)).to.equal(element)
       })
 
-      it('shows the error', () => {
+      it('shows the error', async () => {
         source.dispatchEvent(new ProgressEvent('error'))
+        await Promise.all(
+          element.shadowRoot.querySelector('dialog').getAnimations()
+            .map(animation => animation.finished)
+        )
 
         expect(
           element.querySelector('[slot="error"]')
-            .checkVisibility({ visibilityProperty: true })
+            .checkVisibility({
+              opacityProperty: true, visibilityProperty: true
+            })
         ).to.be.true
       })
     })
@@ -148,14 +172,20 @@ describe('on failure', () => {
         ).to.be.false
       })
 
-      it('shows the start caption', () => {
+      it('shows the start caption', async () => {
         source.dispatchEvent(new ProgressEvent('loadstart'))
         source.dispatchEvent(new ProgressEvent('error'))
         source.dispatchEvent(new ProgressEvent('loadstart'))
+        await Promise.all(
+          element.shadowRoot.querySelector('dialog').getAnimations()
+            .map(animation => animation.finished)
+        )
 
         expect(
           element.querySelector('[slot="loadstart"]')
-            .checkVisibility({ visibilityProperty: true })
+            .checkVisibility({
+              opacityProperty: true, visibilityProperty: true
+            })
         ).to.be.true
       })
 
@@ -176,23 +206,31 @@ describe('on failure', () => {
   })
 
   describe('a timeout', () => {
-    it('shows the error', () => {
+    it('shows the error', async () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
       source.dispatchEvent(new ProgressEvent('timeout'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
 
       expect(
         element.querySelector('[slot="error"]')
-          .checkVisibility({ visibilityProperty: true })
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ).to.be.true
     })
 
-    it('shows the retry button', () => {
+    it('shows the retry button', async () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
       source.dispatchEvent(new ProgressEvent('timeout'))
+      await Promise.all(
+        element.shadowRoot.querySelector('dialog').getAnimations()
+          .map(animation => animation.finished)
+      )
 
       expect(
         element.querySelector('[slot="retry"]')
-          .checkVisibility({ visibilityProperty: true })
+          .checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ).to.be.true
     })
   })
