@@ -32,10 +32,9 @@ jobs:
 
             await page.goto('http://127.0.0.1:8391/test/')
 
-            // mocha's report gains one entry as each test ends.
+            // The test page sets this once the whole run is over.
             await page.waitForFunction(() =>
-              document.querySelectorAll('#mocha-report .test').length ===
-                mocha.suite.total())
+              'failures' in document.documentElement.dataset)
 
             const total = await page.locator('#mocha-report .test').count()
             const failed = await page

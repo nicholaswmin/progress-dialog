@@ -30,7 +30,9 @@
       // between tests.
       afterEach(() => new Promise(requestAnimationFrame))
 
-      mocha.run()
+      // The page says when the run is over, and how many tests failed.
+      mocha.run(failures =>
+        (document.documentElement.dataset.failures = failures))
     </script>
   </body>
 </html>
