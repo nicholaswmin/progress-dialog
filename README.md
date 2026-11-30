@@ -1,5 +1,7 @@
 # `<progress-dialog>`
 
+[![tests][badge]][workflow]
+
 A generic, semantic and platform-centric progress element,
 driven via standard [WHATWG Progress Events][events]
 
@@ -75,3 +77,5 @@ animation frame.
 [suckless]: https://suckless.org/philosophy/
 [license]: LICENSE
 [author]: https://github.com/nicholaswmin
+[badge]: https://github.com/nicholaswmin/progress-dialog/actions/workflows/test.yml/badge.svg
+[workflow]: https://github.com/nicholaswmin/progress-dialog/actions/workflows/test.yml
