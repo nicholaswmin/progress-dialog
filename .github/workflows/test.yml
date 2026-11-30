@@ -4,17 +4,17 @@ on: [push, pull_request]
 
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: lts/*
 
       # Playwright is fetched for this run only. The project itself has
       # no dependencies and no package.json.
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright@1.65.1
       - run: npx playwright install --with-deps chromium webkit
 
       - name: Run the tests in Chromium and WebKit
