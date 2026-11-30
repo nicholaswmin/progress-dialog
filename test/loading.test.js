@@ -78,6 +78,12 @@ describe('while loading', () => {
       ).to.be.true
     })
 
+    it('takes the focus', () => {
+      source.dispatchEvent(new ProgressEvent('loadstart'))
+
+      expect(document.activeElement).to.equal(element)
+    })
+
     describe('asked to close', () => {
       it('keeps the page blocked', () => {
         source.dispatchEvent(new ProgressEvent('loadstart'))
@@ -165,6 +171,17 @@ describe('while loading', () => {
         source.dispatchEvent(new ProgressEvent('load'))
 
         expect(document.elementFromPoint(1, 1)).to.not.equal(element)
+      })
+
+      it('returns the focus', () => {
+        const button = document.createElement('button')
+
+        stage.append(button)
+        button.focus()
+        source.dispatchEvent(new ProgressEvent('loadstart'))
+        source.dispatchEvent(new ProgressEvent('load'))
+
+        expect(document.activeElement).to.equal(button)
       })
     })
 
