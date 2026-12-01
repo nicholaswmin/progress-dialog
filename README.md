@@ -1,5 +1,3 @@
-# `<progress-dialog>`
-
 [![tests][badge]][workflow]
 
 A generic, semantic and platform-centric progress element,
