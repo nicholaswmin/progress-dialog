@@ -13,7 +13,7 @@ jobs:
           node-version: lts/*
 
       # Playwright is fetched for this run only. The project itself has
-      # no dependencies and no package.json.
+      # no dependencies.
       - run: npm install --no-save playwright@1.65.1
       - run: npx playwright install --with-deps chromium webkit
 

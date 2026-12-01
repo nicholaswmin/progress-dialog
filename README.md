@@ -25,11 +25,13 @@ so if you're doing progress right, it plays ball ⚾
 
 ## Usage
 
-Copy [`index.js`][source] into your project. It targets the latest
-Chrome and Safari, and has no dependencies.
+Grab the package:
 
-Add the element with words for its four slots, then make it the listener
-of a source's progress events.
+```sh
+npm i nicholaswmin/progress-dialog
+```
+
+then add your own words for its states, in `slot`s:
 
 ```html
 <style>
@@ -43,9 +45,14 @@ of a source's progress events.
   <span slot="error">oops, we couldn't do that bar thing</span>
   <span slot="retry">retry</span>
 </progress-dialog>
+```
 
+then hook it up to any [`EventTarget`][target] that fires
+[progress events][events], e.g. an [`XMLHttpRequest`][xhr]:
+
+```html
 <script type="module">
-  import { ProgressDialog } from './index.js'
+  import { ProgressDialog } from './node_modules/progress-dialog/index.js'
 
   const dialog = document.querySelector('progress-dialog')
   const request = new XMLHttpRequest()
@@ -86,10 +93,11 @@ animation frame.
 
 [MIT][license] © [nicholaswmin][author]
 
-[source]: index.js
 [demo]: https://nicholaswmin.github.io/progress-dialog/docs/
 [pub-test]: https://nicholaswmin.github.io/progress-dialog/test/
 [events]: https://xhr.spec.whatwg.org/#interface-progressevent
+[target]: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget
+[xhr]: https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest
 [components]: https://developer.mozilla.org/en-US/docs/Web/API/Web_components
 [platform]: https://www.w3.org/TR/design-principles/
 [suckless]: https://suckless.org/philosophy/

@@ -1,0 +1,12 @@
+{
+  "name": "progress-dialog",
+  "description": "spec-aligned, semantic <progress>",
+  "license": "MIT",
+  "author": "nicholaswmin (https://github.com/nicholaswmin)",
+  "homepage": "https://github.com/nicholaswmin/progress-dialog#readme",
+  "repository": "github:nicholaswmin/progress-dialog",
+  "bugs": "https://github.com/nicholaswmin/progress-dialog/issues",
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js"]
+}
