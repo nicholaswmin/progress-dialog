@@ -34,11 +34,12 @@ describe('on failure', () => {
       expect(document.elementFromPoint(1, 1)).to.equal(element)
     })
 
-    it('keeps the focus', () => {
+    it('focuses the retry button', () => {
       source.dispatchEvent(new ProgressEvent('loadstart'))
       source.dispatchEvent(new ProgressEvent('error'))
 
-      expect(document.activeElement).to.equal(element)
+      expect(element.shadowRoot.activeElement)
+        .to.equal(element.shadowRoot.querySelector('button'))
     })
 
     it('shows the error', async () => {

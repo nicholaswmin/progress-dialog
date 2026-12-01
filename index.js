@@ -7,7 +7,7 @@
 // It opens on `loadstart`, fills on `progress`, and closes on `load`
 // or `abort`. On `error` or `timeout` it stays open and offers a
 // retry, which it reports as a `retry` event. Its words are the
-// page's, in slots named after the event that brings each one up.
+// page's, in slots named after the event each one goes with.
 export class ProgressDialog extends HTMLElement {
   // What each event does. `this` is the element.
   static #phases = {
@@ -45,19 +45,34 @@ export class ProgressDialog extends HTMLElement {
     'progress-dialog', { createHTML: html => html }
   )
 
-  // Sizes are in `em`, so the element scales with the text around it.
-  // Colours are the system's, so it follows the page's colour scheme
-  // and accent.
-  static template = `
-    <style>
+  static #markup = `
+    <dialog closedby="none" aria-labelledby="label">
+      <label id="label">
+        <progress></progress>
+        <slot name="loadstart"></slot>
+        <slot name="progress"></slot>
+        <strong role="alert" hidden><slot name="error"></slot></strong>
+      </label>
+      <button type="button"><slot name="retry"></slot></button>
+    </dialog>
+  `
+
+  // The styles are a sheet made in script, which a page's policy
+  // against inline styles lets through. Sizes are in `em`, so the
+  // element scales with the text around it. Colours are the system's,
+  // so it follows the page's colour scheme and accent.
+  static #styles = new CSSStyleSheet()
+
+  static {
+    this.#styles.replaceSync(`
       /* The element takes no place in the page's layout; only the
          dialog inside it is ever drawn. */
       :host { display: contents }
 
       dialog {
-        /* A margin of 1.5rem a side, and a cap that keeps the
+        /* A margin of 1.5em a side, and a cap that keeps the
            indeterminate segment short. */
-        inline-size: min(100% - 3rem, 37.5em);
+        inline-size: min(100% - 3em, 37.5em);
         border: 0;
         outline: 0;
         padding: 0;
@@ -95,9 +110,9 @@ export class ProgressDialog extends HTMLElement {
          only by its prefixed name. */
       strong { -webkit-user-select: text; user-select: text }
 
-      /* The retry button keeps its place while hidden, so nothing
-         moves when it appears. */
-      button { visibility: hidden }
+      /* The retry button speaks in the page's font. It keeps its
+         place while hidden, so nothing moves when it appears. */
+      button { font: inherit; visibility: hidden }
 
       /* The first caption shows while the bar has no value, the
          second once it has one. */
@@ -116,41 +131,35 @@ export class ProgressDialog extends HTMLElement {
         label > slot { display: none }
         button { visibility: visible }
       }
-    </style>
-
-    <dialog closedby="none" aria-labelledby="label">
-      <label id="label">
-        <progress></progress>
-        <slot name="loadstart"></slot>
-        <slot name="progress"></slot>
-        <strong role="alert" hidden><slot name="error"></slot></strong>
-      </label>
-      <button type="button"><slot name="retry"></slot></button>
-    </dialog>
-  `
+    `)
+  }
 
   #dialog
   #progress
   #error
+  #retry
 
   constructor () {
     super()
 
     const root = this.attachShadow({ mode: 'open' })
 
+    root.adoptedStyleSheets = [ProgressDialog.#styles]
     root.innerHTML =
-      ProgressDialog.#policy?.createHTML(ProgressDialog.template) ??
-      ProgressDialog.template
+      ProgressDialog.#policy?.createHTML(ProgressDialog.#markup) ??
+      ProgressDialog.#markup
 
     this.#dialog = root.querySelector('dialog')
     this.#progress = root.querySelector('progress')
     this.#error = root.querySelector('strong')
+    this.#retry = root.querySelector('button')
 
-    // Escape must not dismiss it. The `closedby` attribute says so
-    // where the browser knows it; this covers where it does not.
+    // Escape must not dismiss it. The `closedby` attribute says so. A
+    // listener alone gives way on the third press, and is here for a
+    // browser that does not know the attribute.
     this.#dialog.addEventListener('cancel', event =>
       event.preventDefault())
-    root.querySelector('button').addEventListener('click', () =>
+    this.#retry.addEventListener('click', () =>
       this.dispatchEvent(new Event('retry')))
   }
 
@@ -190,6 +199,9 @@ export class ProgressDialog extends HTMLElement {
 
     this.#error.hidden = false
     this.#open()
+
+    // The retry is the one way on, so it takes the focus.
+    this.#retry.focus()
   }
 }
 
