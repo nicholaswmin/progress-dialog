@@ -180,7 +180,7 @@ describe('while loading', () => {
             lengthComputable: true, loaded: 240, total: 400
           }))
           source.dispatchEvent(new ProgressEvent('progress', {
-            lengthComputable: false
+            lengthComputable: false, loaded: 240, total: 400
           }))
 
           expect(

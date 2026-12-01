@@ -54,6 +54,16 @@ describe('when idle', () => {
     })
   })
 
+  describe('progress reported', () => {
+    it('leaves the page free', () => {
+      source.dispatchEvent(new ProgressEvent('progress', {
+        lengthComputable: true, loaded: 240, total: 400
+      }))
+
+      expect(document.elementFromPoint(1, 1)).to.not.equal(element)
+    })
+  })
+
   describe('an unknown event', () => {
     it('leaves the page free', () => {
       source.addEventListener('foo', element)
