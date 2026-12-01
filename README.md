@@ -71,13 +71,13 @@ It blocks the page from `loadstart` until `load` or `abort`. After
 
 ## Test
 
-Serve the folder and visit its test page. The same tests also run
-[live][tests].
+Run:
 
 ```sh
-python3 -m http.server 8391 --bind 127.0.0.1
-open http://localhost:8391/test/
+npx -y http-server -c-1 -o /test/
 ```
+
+or just visit the [published tests][pub-test]
 
 **note:** The tab must stay visible since every test waits one
 animation frame.
@@ -88,7 +88,7 @@ animation frame.
 
 [source]: index.js
 [demo]: https://nicholaswmin.github.io/progress-dialog/docs/
-[tests]: https://nicholaswmin.github.io/progress-dialog/test/
+[pub-test]: https://nicholaswmin.github.io/progress-dialog/test/
 [events]: https://xhr.spec.whatwg.org/#interface-progressevent
 [components]: https://developer.mozilla.org/en-US/docs/Web/API/Web_components
 [platform]: https://www.w3.org/TR/design-principles/
