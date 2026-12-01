@@ -3,8 +3,10 @@
 A generic, semantic and platform-centric progress element,
 driven via standard [WHATWG Progress Events][events]
 
-<img src="docs/card.png" width="976"
-  alt="The element loading over a sample page, inside a browser frame">
+<img src="docs/hero.svg" width="976"
+  alt="A progress bar over a blurred page: it sweeps, then fills, and
+  the page clears. The next load fails: the bar stops and turns red,
+  above an error and a retry button.">
 
 **note:** the [demo][demo] simulates a load sequence; every second run
 fails intentionally, to demonstrate an error state.

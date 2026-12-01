@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 976 620">
+  <title>A progress bar over a blurred page: it sweeps, then fills, and
+    the page clears. The next load fails: the bar stops and turns red,
+    above an error and a retry button.</title>
+
+  <!-- Every animation runs on one clock of 8.6s. Their key times are
+       fractions of it:
+
+         0      .093      .326    .5     .593      .733
+         start  progress  loaded  start  progress  failed -->
+
+  <clipPath id="card">
+    <rect id="frame" width="896" height="540" rx="8"/>
+  </clipPath>
+  <filter id="shadow">
+    <feDropShadow dy="1" stdDeviation="1" flood-opacity=".35"/>
+    <feDropShadow dy="3" stdDeviation="4" flood-opacity=".25"/>
+  </filter>
+
+  <!-- The page is blurred for as long as the dialog is open. -->
+  <filter id="blur">
+    <feGaussianBlur stdDeviation="4">
+      <animate attributeName="stdDeviation" dur="8.6s"
+        repeatCount="indefinite" calcMode="discrete"
+        keyTimes="0; .326; .5" values="4; 0; 4"/>
+    </feGaussianBlur>
+  </filter>
+
+  <!-- The browser's window, with its three lights. -->
+  <use href="#frame" fill="white" filter="url(#shadow)"/>
+
+  <g clip-path="url(#card)">
+    <rect width="896" height="36" fill="#f1f3f4"/>
+    <circle cx="18" cy="18" r="6" fill="#ff5f57"/>
+    <circle cx="36" cy="18" r="6" fill="#febc2e"/>
+    <circle cx="54" cy="18" r="6" fill="#28c840"/>
+
+    <!-- The page: a sheet of maths homework. The working is written
+         in a handwriting font; the marks around it are strokes. -->
+    <svg y="36" width="896" height="504" viewBox="0 0 1600 900"
+      filter="url(#blur)">
+      <g fill="#444" font-family="Bradley Hand, Chalkboard SE, cursive"
+        font-size="40" xml:space="preserve">
+        <text x="112" y="126">1)   2x + 3 = 11</text>
+        <text x="176" y="198">2x = 8</text>
+        <text x="176" y="270">x = 4</text>
+        <text x="112" y="432">2)   x² − 5x + 6 = 0</text>
+        <text x="176" y="504">(x − 2)(x − 3) = 0</text>
+        <text x="176" y="576">x = 2,  x = 3</text>
+        <text x="112" y="738">3)   a² + b² = c²</text>
+        <text x="176" y="810">9 + 16 = 25</text>
+        <text x="896" y="126">4)   y = x² − 1</text>
+        <text x="896" y="738">5)   ∫ 2x dx = x² + c</text>
+      </g>
+
+      <g fill="none" stroke="#999" stroke-width="3.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="227" cy="256" rx="72" ry="45" stroke="#e10600"/>
+        <path d="M176 599 400 601"/>
+        <path d="M480 828h160v-135z"/>
+        <path d="M384 788 400 810 432 765" stroke="#e10600"/>
+        <path d="M960 450h480M1200 198v378"/>
+        <path d="M1024 252Q1200 792 1376 252" stroke="#0057e1"/>
+      </g>
+    </svg>
+
+    <!-- The dialog: a veil over the page, the bar, and under it a
+         caption or the error with its retry. A failure turns it red. -->
+    <g fill="#0075ff" font-family="system-ui, sans-serif"
+      font-size="10.4" font-weight="300" text-anchor="middle">
+      <animate attributeName="opacity" dur="8.6s"
+        repeatCount="indefinite" calcMode="discrete"
+        keyTimes="0; .326; .5" values="1; 0; 1"/>
+      <animate attributeName="fill" dur="8.6s"
+        repeatCount="indefinite" calcMode="discrete"
+        keyTimes="0; .733" values="#0075ff; #f44336"/>
+
+      <rect y="36" width="896" height="504" fill="white" opacity=".7"/>
+      <rect x="148" y="262" width="600" height="3.2" fill="#b2b2b2"/>
+
+      <!-- The bar's fill: a segment that crosses the bar while the
+           length is unknown, then a share that grows from the left. -->
+      <rect x="148" y="262" height="3.2">
+        <animate attributeName="x" dur="8.6s" repeatCount="indefinite"
+          keyTimes="0; .093; .093; .5; .593; .593; 1"
+          values="148; 628; 148; 148; 628; 148; 148"/>
+        <animate attributeName="width" dur="8.6s"
+          repeatCount="indefinite"
+          keyTimes="0; .093; .093; .326; .5; .5; .593; .593; .733; 1"
+          values="120; 120; 0; 600; 600; 120; 120; 0; 360; 360"/>
+      </rect>
+
+      <text x="448" y="283">working on foo, who knows how long
+        <animate attributeName="opacity" dur="8.6s"
+          repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0; .093; .5; .593" values="1; 0; 1; 0"/>
+      </text>
+      <text x="448" y="283">working on bar, end in sight
+        <animate attributeName="opacity" dur="8.6s"
+          repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0; .093; .5; .593; .733" values="0; 1; 0; 1; 0"/>
+      </text>
+      <g>
+        <animate attributeName="opacity" dur="8.6s"
+          repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0; .733" values="0; 1"/>
+
+        <text x="448" y="283">oops, we couldn't do that bar thing</text>
+        <rect x="424" y="294" width="48" height="22" rx="3"
+          fill="#efefef" stroke="#005fcc" stroke-width="2"/>
+        <text x="448" y="310" fill="black" font-size="16"
+          font-weight="400">retry</text>
+      </g>
+    </g>
+  </g>
+</svg>
