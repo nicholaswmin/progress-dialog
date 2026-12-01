@@ -30,23 +30,34 @@ jobs:
             const browser = await type.launch()
             const page = await browser.newPage()
 
+            // An error that stops the page from running its tests.
+            page.on('pageerror', error => console.log(`  ${error}`))
             await page.goto('http://127.0.0.1:8391/test/')
 
             // The test page sets this once the whole run is over.
             await page.waitForFunction(() =>
               'failures' in document.documentElement.dataset)
 
-            const total = await page.locator('#mocha-report .test').count()
-            const failed = await page
-              .locator('#mocha-report .test.fail > h2')
-              .allTextContents()
+            // Every test, named by the suites around it.
+            const tests = await page.evaluate(() => {
+              const tests = []
 
-            console.log(
-              `${type.name()}: ${total - failed.length} of ${total} passed`
-            )
-            failed.forEach(title => console.log(`  failed: ${title}`))
+              mocha.suite.eachTest(test => tests.push({
+                state: test.state ?? 'not run',
+                path: test.titlePath().join(' › '),
+                error: test.err?.message
+              }))
 
-            if (failed.length || !total)
+              return tests
+            })
+            const failed = tests.filter(test => test.state !== 'passed')
+
+            console.log(`${type.name()}: ${
+              tests.length - failed.length} of ${tests.length} passed`)
+            failed.forEach(({ state, path, error }) =>
+              console.log(`  ${state}: ${path}`, error ?? ''))
+
+            if (failed.length || !tests.length)
               process.exitCode = 1
 
             await browser.close()
