@@ -23,10 +23,18 @@ so if you're doing progress right, it plays ball ⚾
 
 ## Usage
 
-Add the element with its words, then make it the listener of a source's
-progress events.
+Copy [`index.js`][source] into your project. It targets the latest
+Chrome and Safari, and has no dependencies.
+
+Add the element with words for its four slots, then make it the listener
+of a source's progress events.
 
 ```html
+<style>
+  /* Its words stay unseen until the element is defined. */
+  progress-dialog:not(:defined) { display: none }
+</style>
+
 <progress-dialog>
   <span slot="loadstart">working on foo, who knows how long</span>
   <span slot="progress">working on bar, end in sight</span>
@@ -56,6 +64,9 @@ progress events.
 </script>
 ```
 
+It blocks the page from `loadstart` until `load` or `abort`. After
+`error` or `timeout` it stays, with the error and the retry button.
+
 ## Test
 
 Serve the folder and visit its test page. The same tests also run
@@ -73,6 +84,7 @@ animation frame.
 
 [MIT][license] © [nicholaswmin][author]
 
+[source]: index.js
 [demo]: https://nicholaswmin.github.io/progress-dialog/docs/
 [tests]: https://nicholaswmin.github.io/progress-dialog/test/
 [events]: https://xhr.spec.whatwg.org/#interface-progressevent

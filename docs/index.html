@@ -37,7 +37,7 @@
   }
 
   p { margin-block: 0 1.5rem; color: #5f6368 }
-  figure + p { margin-block-start: 0.75rem }
+  figure + p, pre + p { margin-block-start: 0.75rem }
   p:has(+ ul), p:has(img) { margin-block-end: 0.5rem }
   h2 { margin-block: 2rem 0.5rem; font-size: 1.125rem; font-weight: 600 }
   ul {
@@ -161,7 +161,21 @@
   </p>
 
   <h2>Usage</h2>
-  <pre><code>&lt;<span class="nt">progress-dialog</span>&gt;
+  <p>
+    Copy <a href="../index.js"><code>index.js</code></a> into your
+    project. It targets the latest Chrome and Safari, and has no
+    dependencies.
+  </p>
+  <p>
+    Add the element with words for its four slots, then make it the
+    listener of a source's progress events.
+  </p>
+  <pre><code>&lt;<span class="nt">style</span>&gt;
+  <span class="c">/* Its words stay unseen until the element is defined. */</span>
+  progress-dialog:not(:defined) { display: none }
+&lt;/<span class="nt">style</span>&gt;
+
+&lt;<span class="nt">progress-dialog</span>&gt;
   &lt;<span class="nt">span</span> <span class="na">slot</span>=<span class="s">"loadstart"</span>&gt;working on foo, who knows how long&lt;/<span class="nt">span</span>&gt;
   &lt;<span class="nt">span</span> <span class="na">slot</span>=<span class="s">"progress"</span>&gt;working on bar, end in sight&lt;/<span class="nt">span</span>&gt;
   &lt;<span class="nt">span</span> <span class="na">slot</span>=<span class="s">"error"</span>&gt;oops, we couldn't do that bar thing&lt;/<span class="nt">span</span>&gt;
@@ -188,13 +202,19 @@
   request.open(<span class="s">'GET'</span>, <span class="s">'/a-large-file'</span>)
   request.send()
 &lt;/<span class="nt">script</span>&gt;</code></pre>
+  <p>
+    It blocks the page from <code>loadstart</code> until
+    <code>load</code> or <code>abort</code>. After <code>error</code> or
+    <code>timeout</code> it stays, with the error and the retry button.
+  </p>
 
   <h2>Test</h2>
   <p>Visit the <a href="../test/">test page</a>.</p>
 
   <h2>License</h2>
   <p>
-    <a href="../LICENSE">MIT</a> ©
+    <a href="https://github.com/nicholaswmin/progress-dialog/blob/main/LICENSE"
+      >MIT</a> ©
     <a href="https://github.com/nicholaswmin">nicholaswmin</a>
   </p>
 </main>

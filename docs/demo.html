@@ -9,6 +9,9 @@
   :root { color-scheme: light }
   body { margin: 0; font-family: system-ui; background: white }
 
+  /* Its words stay unseen until the element is defined. */
+  progress-dialog:not(:defined) { display: none }
+
   /* Preview only: the canvas under the dialog */
   canvas {
     position: fixed;
